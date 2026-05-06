@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoorHub - Prayer Times</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    :root {
+        --primary: #1a1a2e;
+        --secondary: #16213e;
+        --accent: #0f3460;
+        --highlight: #e94560;
+        --success: #00d4ff;
+        --light-text: #e8e8e8;
+        --muted-text: #a0a0a0;
+    }
+
+    body {
+        background: linear-gradient(135deg, #0f1419 0%, #1a1a2e 50%, #16213e 100%);
+        min-height: 100vh;
+        color: var(--light-text);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+    }
+
+    body.light-mode {
+        background: linear-gradient(135deg, #f5f5f5 0%, #ffffff 50%, #f0f0f0 100%);
+        color: #1a1a2e;
+    }
+
+    /* Header */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: var(--success);
+    }
+
+    body.light-mode .logo {
+        color: var(--accent);
+    }
+
+    .theme-toggle {
+        background: transparent;
+        border: none;
+        color: var(--success);
+        cursor: pointer;
+        font-size: 1.3rem;
+        transition: transform 0.3s;
+    }
+
+    .theme-toggle:hover {
+        transform: rotate(20deg);
+    }
+
+    /* Container */
+    .main-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    /* Location Section */
+    .location-section {
+        background: rgba(30, 41, 59, 0.5);
+        border: 1px solid rgba(15, 52, 96, 0.3);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+    }
+
+    body.light-mode .location-section {
+        background: rgba(240, 240, 240, 0.5);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .location-input {
+        flex: 1;
+        background: rgba(0, 0, 0, 0.3);
+        border: none;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        color: var(--light-text);
+    }
+
+    body.light-mode .location-input {
+        background: rgba(0, 0, 0, 0.05);
+        color: #1a1a2e;
+    }
+
+    .location-input::placeholder {
+        color: var(--muted-text);
+    }
+
+    .btn-primary-custom {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .btn-primary-custom:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+    }
+
+    /* Prayer Times Grid */
+    .prayer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .prayer-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+
+    body.light-mode .prayer-card {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .prayer-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--success);
+        box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1);
+    }
+
+    .prayer-name {
+        font-size: 0.9rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .prayer-time {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--success);
+        margin-bottom: 0.5rem;
+    }
+
+    .prayer-icon {
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        opacity: 0.7;
+    }
+
+    /* Countdown Timer */
+    .countdown-section {
+        background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(15, 52, 96, 0.3) 100%);
+        border: 1px solid rgba(0, 212, 255, 0.3);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    body.light-mode .countdown-section {
+        background: linear-gradient(135deg, rgba(233, 69, 96, 0.05) 0%, rgba(240, 240, 240, 0.5) 100%);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .countdown-label {
+        font-size: 0.9rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .countdown-display {
+        font-size: 3rem;
+        font-weight: 700;
+        color: var(--success);
+        margin-bottom: 0.5rem;
+        font-family: 'Courier New', monospace;
+    }
+
+    .next-prayer-name {
+        font-size: 1.2rem;
+        color: var(--light-text);
+    }
+
+    /* Islamic Calendar & Info Section */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-card {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+    }
+
+    body.light-mode .info-card {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .info-title {
+        font-size: 0.9rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+    }
+
+    .info-content {
+        font-size: 1.3rem;
+        color: var(--success);
+        font-weight: 600;
+    }
+
+    .hijri-calendar {
+        font-size: 0.95rem;
+        color: var(--light-text);
+        margin-top: 0.5rem;
+    }
+
+    /* Qibla Finder */
+    .qibla-section {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    body.light-mode .qibla-section {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .compass {
+        width: 200px;
+        height: 200px;
+        margin: 1.5rem auto;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid var(--success);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        font-size: 2rem;
+    }
+
+    .qibla-arrow {
+        color: var(--highlight);
+        transition: transform 0.1s;
+    }
+
+    /* Prayer History */
+    .history-section {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    body.light-mode .history-section {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .history-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--success);
+    }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 0.95rem;
+    }
+
+    .history-item:last-child {
+        border-bottom: none;
+    }
+
+    .history-prayer {
+        color: var(--light-text);
+    }
+
+    .history-status {
+        color: var(--success);
+    }
+
+    .history-status.missed {
+        color: var(--highlight);
+    }
+
+    /* ========== ENHANCED COMPASS ========== */
+    .qibla-section {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 16px;
+        padding: 2.5rem;
+        text-align: center;
+        margin-bottom: 2rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    body.light-mode .qibla-section {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .qibla-title {
+        font-size: 1.2rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 1.5rem;
+        font-weight: 600;
+    }
+
+    .compass-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2rem 0;
+    }
+
+    .compass-wrapper {
+        position: relative;
+        width: 300px;
+        height: 300px;
+    }
+
+    .compass-canvas {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        display: block;
+        filter: drop-shadow(0 10px 30px rgba(0, 212, 255, 0.2));
+    }
+
+    .compass-info {
+        display: flex;
+        justify-content: space-around;
+        gap: 2rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .compass-stat {
+        flex: 1;
+        min-width: 150px;
+        padding: 1rem;
+        background: rgba(0, 212, 255, 0.05);
+        border-radius: 10px;
+        border: 1px solid rgba(0, 212, 255, 0.2);
+    }
+
+    .compass-stat-label {
+        font-size: 0.75rem;
+        color: var(--muted-text);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 0.5rem;
+    }
+
+    .compass-stat-value {
+        font-size: 1.5rem;
+        color: var(--success);
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+    }
+
+    .compass-request-btn {
+        background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        margin-top: 1rem;
+    }
+
+    .compass-request-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 212, 255, 0.3);
+    }
+
+    /* ========== MODAL ========== */
+
+    /* Prayer History */
+    .history-section {
+        background: rgba(30, 41, 59, 0.6);
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    body.light-mode .history-section {
+        background: rgba(240, 240, 240, 0.7);
+        border: 1px solid rgba(233, 69, 96, 0.2);
+    }
+
+    .history-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--success);
+    }
+
+    .history-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        font-size: 0.95rem;
+    }
+
+    .history-item:last-child {
+        border-bottom: none;
+    }
+
+    .history-prayer {
+        color: var(--light-text);
+    }
+
+    .history-status {
+        color: var(--success);
+    }
+
+    .history-status.missed {
+        color: var(--highlight);
+    }
+
+    /* Modal */
+    .modal-custom {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+    }
+
+    .modal-custom.active {
+        display: flex;
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .modal-content-custom {
+        background: var(--primary);
+        border-radius: 16px;
+        padding: 2.5rem;
+        max-width: 500px;
+        width: 90%;
+        border: 1px solid rgba(15, 52, 96, 0.5);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    body.light-mode .modal-content-custom {
+        background: #f5f5f5;
+    }
+
+    .modal-header-custom {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        color: var(--success);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .form-group-custom {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group-custom label {
+        display: block;
+        margin-bottom: 0.75rem;
+        font-size: 0.9rem;
+        color: var(--muted-text);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-group-custom input,
+    .form-group-custom select {
+        width: 100%;
+        padding: 0.9rem 1rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1.5px solid rgba(15, 52, 96, 0.5);
+        border-radius: 10px;
+        color: var(--light-text);
+        font-size: 1rem;
+        transition: all 0.3s;
+    }
+
+    .form-group-custom input:focus,
+    .form-group-custom select:focus {
+        outline: none;
+        border-color: var(--success);
+        box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+    }
+
+    body.light-mode .form-group-custom input,
+    body.light-mode .form-group-custom select {
+        background: rgba(0, 0, 0, 0.05);
+        color: #1a1a2e;
+    }
+
+    .modal-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+
+    .btn-cancel {
+        flex: 1;
+        padding: 0.9rem;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1.5px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        color: var(--light-text);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .main-container {
+            padding: 1.5rem;
+        }
+
+        .prayer-grid {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .countdown-display {
+            font-size: 2.5rem;
+        }
+
+        .compass-wrapper {
+            width: 250px;
+            height: 250px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .header {
+            padding: 1rem;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+        }
+
+        .main-container {
+            padding: 1rem;
+        }
+
+        .location-section {
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .btn-primary-custom {
+            width: 100%;
+        }
+
+        .countdown-display {
+            font-size: 2.2rem;
+        }
+
+        .prayer-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .compass-wrapper {
+            width: 250px;
+            height: 250px;
+        }
+
+        .compass-info {
+            gap: 1rem;
+        }
+
+        .compass-stat {
+            min-width: 120px;
+        }
+
+        .qibla-section {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .header {
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1rem 0.75rem;
+        }
+
+        .logo {
+            font-size: 1rem;
+        }
+
+        .main-container {
+            padding: 0.75rem;
+        }
+
+        .location-section {
+            flex-direction: column;
+            padding: 1rem;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .location-input {
+            padding: 0.7rem 0.75rem;
+        }
+
+        .btn-primary-custom {
+            padding: 0.65rem 1rem;
+            font-size: 0.9rem;
+            width: 100%;
+        }
+
+        .countdown-section {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .countdown-label {
+            font-size: 0.8rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .countdown-display {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .next-prayer-name {
+            font-size: 1rem;
+        }
+
+        .prayer-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .prayer-card {
+            padding: 1rem;
+        }
+
+        .prayer-time {
+            font-size: 1.5rem;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .info-card {
+            padding: 1rem;
+        }
+
+        .compass-wrapper {
+            width: 200px;
+            height: 200px;
+        }
+
+        .compass-info {
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .compass-stat {
+            min-width: 100%;
+            padding: 0.75rem;
+        }
+
+        .compass-stat-value {
+            font-size: 1.2rem;
+        }
+
+        .qibla-section {
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .qibla-title {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .history-section {
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .history-title {
+            font-size: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .history-item {
+            padding: 0.6rem 0;
+            font-size: 0.9rem;
+        }
+
+        .modal-content-custom {
+            padding: 1.5rem;
+            max-width: 90vw;
+        }
+
+        .modal-header-custom {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<div class="header">
+    <div class="logo">
+        <i class="fas fa-mosque"></i> NoorHub
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-moon"></i>
+    </button>
+</div>
+
+<div class="main-container">
+
+    <!-- Location Section -->
+    <div class="location-section">
+        <input type="text" class="location-input" id="locationInput" placeholder="Search city or use GPS...">
+        <button class="btn-primary-custom" onclick="handleLocation()">
+            <i class="fas fa-location-dot"></i> Locate
+        </button>
+        <button class="btn-primary-custom" onclick="openSettings()">
+            <i class="fas fa-cog"></i> Settings
+        </button>
+    </div>
+
+    <!-- Countdown Timer -->
+    <div class="countdown-section" id="countdownSection" style="display: none;">
+        <div class="countdown-label">Time to Next Prayer</div>
+        <div class="countdown-display" id="countdownDisplay">--:--:--</div>
+        <div class="next-prayer-name" id="nextPrayerName">Loading...</div>
+    </div>
+
+    <!-- Prayer Times Grid -->
+    <div class="prayer-grid" id="prayerGrid">
+        <div class="prayer-card">
+            <div class="prayer-icon">🌅</div>
+            <div class="prayer-name">Fajr</div>
+            <div class="prayer-time" id="fajrTime">--:--</div>
+        </div>
+        <div class="prayer-card">
+            <div class="prayer-icon">☀️</div>
+            <div class="prayer-name">Dhuhr</div>
+            <div class="prayer-time" id="dhuhrTime">--:--</div>
+        </div>
+        <div class="prayer-card">
+            <div class="prayer-icon">🌤️</div>
+            <div class="prayer-name">Asr</div>
+            <div class="prayer-time" id="asrTime">--:--</div>
+        </div>
+        <div class="prayer-card">
+            <div class="prayer-icon">🌆</div>
+            <div class="prayer-name">Maghrib</div>
+            <div class="prayer-time" id="maghribTime">--:--</div>
+        </div>
+        <div class="prayer-card">
+            <div class="prayer-icon">🌙</div>
+            <div class="prayer-name">Isha</div>
+            <div class="prayer-time" id="ishaTime">--:--</div>
+        </div>
+    </div>
+
+    <!-- Info Grid: Islamic Calendar & Location -->
+    <div class="info-grid">
+        <div class="info-card">
+            <div class="info-title">
+                <i class="fas fa-calendar-alt"></i> Islamic Date
+            </div>
+            <div class="info-content" id="hijriDate">--/--/--</div>
+            <div class="hijri-calendar" id="hijriName">-</div>
+        </div>
+        <div class="info-card">
+            <div class="info-title">
+                <i class="fas fa-map-marker-alt"></i> Location
+            </div>
+            <div class="info-content" id="locationDisplay">--</div>
+            <div class="hijri-calendar" id="coordinatesDisplay">-</div>
+        </div>
+    </div>
+
+    <!-- Qibla Direction - Real Compass -->
+    <div class="qibla-section">
+        <div class="qibla-title">
+            <i class="fas fa-compass"></i> Qibla Compass
+        </div>
+        
+        <div class="compass-container">
+            <div class="compass-wrapper">
+                <canvas id="compassCanvas" class="compass-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="compass-info">
+            <div class="compass-stat">
+                <div class="compass-stat-label">Device Heading</div>
+                <div class="compass-stat-value" id="deviceHeading">--°</div>
+            </div>
+            <div class="compass-stat">
+                <div class="compass-stat-label">Qibla Direction</div>
+                <div class="compass-stat-value" id="qiblaDirection">--°</div>
+            </div>
+            <div class="compass-stat">
+                <div class="compass-stat-label">Cardinal Direction</div>
+                <div class="compass-stat-value" id="cardinalDir">--</div>
+            </div>
+        </div>
+
+        <button class="compass-request-btn" onclick="requestDeviceOrientation()" id="orientationBtn">
+            <i class="fas fa-mobile-alt"></i> Enable Device Compass
+        </button>
+        <div id="orientationStatus" style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--muted-text);"></div>
+    </div>
+
+    <!-- Prayer History -->
+    
+
+<!-- Settings Modal -->
+<div class="modal-custom" id="settingsModal">
+    <div class="modal-content-custom">
+        <div class="modal-header-custom">
+            <i class="fas fa-cog"></i> Settings
+        </div>
+        <div class="form-group-custom">
+            <label>Calculation Method</label>
+            <select id="calculationMethod">
+                <option value="isna">ISNA</option>
+                <option value="mwl">Muslim World League</option>
+                <option value="kemenag">Kemenag</option>
+                <option value="umm_al_qura">Umm Al Qura</option>
+            </select>
+        </div>
+        <div class="form-group-custom">
+            <label>Asr Method</label>
+            <select id="asrMethod">
+                <option value="1">Shafai</option>
+                <option value="2">Hanafi</option>
+            </select>
+        </div>
+        <div class="form-group-custom">
+            <label>Manual Coordinates</label>
+            <input type="number" id="manualLat" placeholder="Latitude" step="0.0001">
+            <input type="number" id="manualLon" placeholder="Longitude" step="0.0001" style="margin-top: 0.5rem;">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn-cancel" onclick="closeSettings()">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveSettings()">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ GLOBAL STATE ============
+    let currentLocation = { lat: null, lon: null, name: 'Unknown' };
+    let prayerTimes = {};
+    let prayerHistory = {};
+
+    // ============ THEME TOGGLE ============
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        localStorage.setItem('theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
+        updateThemeIcon();
+    }
+
+    function updateThemeIcon() {
+        const icon = document.querySelector('.theme-toggle i');
+        if (document.body.classList.contains('light-mode')) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        } else {
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+        }
+    }
+
+    // Load theme preference
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light-mode');
+    }
+    updateThemeIcon();
+
+    // Load prayer history
+    prayerHistory = JSON.parse(localStorage.getItem('prayerHistory')) || {};
+
+    // ============ LOCATION HANDLING ============
+    function handleLocation() {
+        const input = document.getElementById('locationInput').value;
+        
+        if (input.trim()) {
+            // Search by city name (simplified)
+            getLocationByName(input);
+        } else if (navigator.geolocation) {
+            document.getElementById('locationInput').placeholder = 'Getting location...';
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    currentLocation.lat = pos.coords.latitude;
+                    currentLocation.lon = pos.coords.longitude;
+                    getLocationName(pos.coords.latitude, pos.coords.longitude);
+                    updateDisplay();
+                },
+                () => alert('Unable to get location. Please enable GPS.')
+            );
+        }
+    }
+
+    function getLocationByName(cityName) {
+        // Simplified city coordinates
+        const cities = {
+            'lahore': { lat: 31.5204, lon: 74.3587, name: 'Lahore, Pakistan' },
+            'karachi': { lat: 24.8607, lon: 67.0011, name: 'Karachi, Pakistan' },
+            'islamabad': { lat: 33.6844, lon: 73.0479, name: 'Islamabad, Pakistan' },
+            'mecca': { lat: 21.4225, lon: 39.8262, name: 'Mecca, Saudi Arabia' },
+            'medina': { lat: 24.4672, lon: 39.5936, name: 'Medina, Saudi Arabia' },
+            'dubai': { lat: 25.2048, lon: 55.2708, name: 'Dubai, UAE' },
+            'london': { lat: 51.5074, lon: -0.1278, name: 'London, UK' },
+            'new york': { lat: 40.7128, lon: -74.0060, name: 'New York, USA' },
+        };
+
+        const location = cities[cityName.toLowerCase()];
+        if (location) {
+            currentLocation = location;
+            updateDisplay();
+            document.getElementById('locationInput').value = location.name;
+        } else {
+            alert('City not found. Try: Lahore, Karachi, Mecca, Dubai, etc.');
+        }
+    }
+
+    function getLocationName(lat, lon) {
+        // Simplified reverse geocoding
+        currentLocation.name = `${lat.toFixed(3)}°, ${lon.toFixed(3)}°`;
+        document.getElementById('locationInput').value = currentLocation.name;
+    }
+
+    // ============ PRAYER TIMES CALCULATION ============
+    function calculatePrayerTimes(lat, lon) {
+        const date = new Date();
+        const day = getDayOfYear(date);
+        const gamma = (2 * Math.PI / 365) * (day - 1);
+
+        const eqTime = 229.18 * (
+            0.000075 +
+            0.001868 * Math.cos(gamma) -
+            0.032077 * Math.sin(gamma) -
+            0.014615 * Math.cos(2 * gamma) -
+            0.040849 * Math.sin(2 * gamma)
+        );
+
+        const decl =
+            0.006918 -
+            0.399912 * Math.cos(gamma) +
+            0.070257 * Math.sin(gamma) -
+            0.006758 * Math.cos(2 * gamma) +
+            0.000907 * Math.sin(2 * gamma) -
+            0.002697 * Math.cos(3 * gamma) +
+            0.00148 * Math.sin(3 * gamma);
+
+        const timezone = -date.getTimezoneOffset() / 60;
+        const noon = (720 - (4 * lon) - eqTime + (timezone * 60)) / 60;
+
+        function hourAngle(angle) {
+            return Math.acos(
+                (Math.cos(toRad(angle)) -
+                 Math.sin(toRad(lat)) * Math.sin(decl)) /
+                (Math.cos(toRad(lat)) * Math.cos(decl))
+            );
+        }
+
+        function timeFromAngle(angle, afterNoon = false) {
+            const ha = hourAngle(angle);
+            const time = noon + (afterNoon ? ha : -ha) * 180 / Math.PI / 15;
+            return formatTime(time);
+        }
+
+        const fajr = timeFromAngle(108, false);
+        const maghrib = timeFromAngle(90.833, true);
+        const isha = timeFromAngle(108, true);
+        const dhuhr = formatTime(noon);
+        const asr = calculateAsr(lat, decl, noon, 1);
+
+        return { fajr, dhuhr, asr, maghrib, isha };
+    }
+
+    function calculateAsr(lat, decl, noon, factor) {
+        const latRad = toRad(lat);
+        const angle = Math.atan(1 / (factor + Math.tan(Math.abs(latRad - decl))));
+        const cosH = (Math.sin(angle) - Math.sin(latRad) * Math.sin(decl)) /
+                     (Math.cos(latRad) * Math.cos(decl));
+        const clamped = Math.min(1, Math.max(-1, cosH));
+        const ha = Math.acos(clamped);
+        const time = noon + (ha * 180 / Math.PI) / 15;
+        return formatTime(time);
+    }
+
+    function getDayOfYear(date) {
+        const start = new Date(date.getFullYear(), 0, 0);
+        return Math.floor((date - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function toRad(deg) {
+        return deg * Math.PI / 180;
+    }
+
+    function formatTime(hours) {
+        let h = Math.floor(hours);
+        let m = Math.floor((hours - h) * 60);
+        if (m < 0) m += 60;
+        if (h < 0) h += 24;
+        if (h >= 24) h -= 24;
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    // ============ HIJRI CALENDAR ============
+    function getHijriDate(date = new Date()) {
+        // Simplified Hijri conversion
+        const jd = Math.floor((date / 86400000) + 2440587.5);
+        const l = jd + 68569;
+        const n = Math.floor((4 * l) / 146097);
+        const l2 = l - Math.floor((146097 * n + 3) / 4);
+        const i = Math.floor((4000 * (l2 + 1)) / 1461001);
+        const l3 = l2 - Math.floor((1461 * i) / 4) + 31;
+        const j = Math.floor((80 * l3) / 2447);
+        const d = l3 - Math.floor((2447 * j) / 80);
+        const l4 = Math.floor(j / 11);
+        const m = j + 2 - 12 * l4;
+        const y = 100 * (n - 49) + i + l4;
+        
+        const hijriYear = Math.floor((y + 1) * 1.030684);
+        const hijriMonth = Math.floor(m * 0.97);
+        const hijriDay = Math.floor(d * 0.97);
+
+        return {
+            day: Math.max(1, hijriDay),
+            month: Math.max(1, hijriMonth),
+            year: hijriYear,
+            monthName: ['Muharram', 'Safar', 'Rabi al-awwal', 'Rabi al-thani', 'Jumada al-ula', 'Jumada al-akhira',
+                       'Rajab', 'Sha\'ban', 'Ramadan', 'Shawwal', 'Dhu al-Qi\'dah', 'Dhu al-Hijjah'][Math.max(0, hijriMonth - 1)]
+        };
+    }
+
+    // ============ QIBLA CALCULATION ============
+    function calculateQibla(lat, lon) {
+        const meccaLat = 21.4225;
+        const meccaLon = 39.8262;
+
+        const latRad = toRad(lat);
+        const lonRad = toRad(lon);
+        const meccaLatRad = toRad(meccaLat);
+        const meccaLonRad = toRad(meccaLon);
+
+        const dlon = meccaLonRad - lonRad;
+        const y = Math.sin(dlon) * Math.cos(meccaLatRad);
+        const x = Math.cos(latRad) * Math.sin(meccaLatRad) - Math.sin(latRad) * Math.cos(meccaLatRad) * Math.cos(dlon);
+        const brng = Math.atan2(y, x) * 180 / Math.PI;
+
+        return (brng + 360) % 360;
+    }
+
+    // ============ UI UPDATES ============
+    function updateDisplay() {
+        if (!currentLocation.lat || !currentLocation.lon) return;
+
+        // Update location display
+        document.getElementById('locationDisplay').textContent = currentLocation.name;
+        document.getElementById('coordinatesDisplay').textContent = 
+            `${currentLocation.lat.toFixed(3)}°, ${currentLocation.lon.toFixed(3)}°`;
+
+        // Calculate prayer times
+        prayerTimes = calculatePrayerTimes(currentLocation.lat, currentLocation.lon);
+        document.getElementById('fajrTime').textContent = prayerTimes.fajr;
+        document.getElementById('dhuhrTime').textContent = prayerTimes.dhuhr;
+        document.getElementById('asrTime').textContent = prayerTimes.asr;
+        document.getElementById('maghribTime').textContent = prayerTimes.maghrib;
+        document.getElementById('ishaTime').textContent = prayerTimes.isha;
+
+        // Update Hijri date
+        const hijri = getHijriDate();
+        document.getElementById('hijriDate').textContent = `${hijri.day}/${hijri.month}/${hijri.year}`;
+        document.getElementById('hijriName').textContent = hijri.monthName;
+
+        // Update Qibla
+        const qibla = calculateQibla(currentLocation.lat, currentLocation.lon);
+        const arrow = document.getElementById('qiblaArrow');
+        arrow.style.transform = `rotate(${qibla}deg)`;
+        document.getElementById('qiblaInfo').textContent = `Qibla Direction: ${Math.round(qibla)}° (${getDirection(qibla)})`;
+
+        // Show countdown
+        document.getElementById('countdownSection').style.display = 'block';
+        startCountdown();
+
+        // Update history
+        updateHistoryDisplay();
+
+        // Add prayer card click listeners
+        addPrayerCardListeners();
+    }
+
+    function getDirection(degrees) {
+        const directions = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+        const index = Math.round(degrees / 22.5) % 16;
+        return directions[index];
+    }
+
+    function startCountdown() {
+        setInterval(() => {
+            const now = new Date();
+            const currentTime = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+
+            const prayers = [
+                { name: 'Fajr', time: timeToDecimal(prayerTimes.fajr) },
+                { name: 'Dhuhr', time: timeToDecimal(prayerTimes.dhuhr) },
+                { name: 'Asr', time: timeToDecimal(prayerTimes.asr) },
+                { name: 'Maghrib', time: timeToDecimal(prayerTimes.maghrib) },
+                { name: 'Isha', time: timeToDecimal(prayerTimes.isha) }
+            ];
+
+            const nextPrayer = prayers.find(p => p.time > currentTime);
+            
+            if (nextPrayer) {
+                // Calculate time remaining until next prayer
+                const timeDifference = nextPrayer.time - currentTime;
+                const remainingHours = Math.floor(timeDifference);
+                const remainingMinutes = Math.floor((timeDifference - remainingHours) * 60);
+                const remainingSeconds = Math.floor(((timeDifference - remainingHours) * 60 - remainingMinutes) * 60);
+
+                const displayHours = String(remainingHours).padStart(2, '0');
+                const displayMinutes = String(remainingMinutes).padStart(2, '0');
+                const displaySeconds = String(remainingSeconds).padStart(2, '0');
+
+                document.getElementById('countdownDisplay').textContent = `${displayHours}:${displayMinutes}:${displaySeconds}`;
+                document.getElementById('nextPrayerName').textContent = `Next: ${nextPrayer.name}`;
+            } else {
+                // If no prayer found today, show Fajr as next (tomorrow)
+                const tomorrowFajr = timeToDecimal(prayerTimes.fajr) + 24;
+                const timeDifference = tomorrowFajr - currentTime;
+                const remainingHours = Math.floor(timeDifference);
+                const remainingMinutes = Math.floor((timeDifference - remainingHours) * 60);
+                const remainingSeconds = Math.floor(((timeDifference - remainingHours) * 60 - remainingMinutes) * 60);
+
+                const displayHours = String(remainingHours).padStart(2, '0');
+                const displayMinutes = String(remainingMinutes).padStart(2, '0');
+                const displaySeconds = String(remainingSeconds).padStart(2, '0');
+
+                document.getElementById('countdownDisplay').textContent = `${displayHours}:${displayMinutes}:${displaySeconds}`;
+                document.getElementById('nextPrayerName').textContent = `Next: Fajr (Tomorrow)`;
+            }
+        }, 1000);
+    }
+
+    function timeToDecimal(timeStr) {
+        const [h, m] = timeStr.split(':').map(Number);
+        return h + m / 60;
+    }
+
+    function addPrayerCardListeners() {
+        document.querySelectorAll('.prayer-card').forEach(card => {
+            card.onclick = function() {
+                const prayerName = this.querySelector('.prayer-name').textContent;
+                const today = new Date().toDateString();
+                const key = `${today}-${prayerName}`;
+                
+                if (prayerHistory[key]) {
+                    delete prayerHistory[key];
+                } else {
+                    prayerHistory[key] = true;
+                }
+                localStorage.setItem('prayerHistory', JSON.stringify(prayerHistory));
+                updateHistoryDisplay();
+            };
+        });
+    }
+
+    function updateHistoryDisplay() {
+        const today = new Date().toDateString();
+        const prayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+        let html = '';
+
+        prayers.forEach(prayer => {
+            const key = `${today}-${prayer}`;
+            const completed = prayerHistory[key];
+            html += `
+                <div class="history-item">
+                    <span class="history-prayer">${prayer}</span>
+                    <span class="history-status ${completed ? '' : 'missed'}">
+                        ${completed ? '✓ Completed' : '○ Not marked'}
+                    </span>
+                </div>
+            `;
+        });
+
+        document.getElementById('historyContainer').innerHTML = html;
+    }
+
+    // ============ SETTINGS MODAL ============
+    function openSettings() {
+        document.getElementById('settingsModal').classList.add('active');
+    }
+
+    function closeSettings() {
+        document.getElementById('settingsModal').classList.remove('active');
+    }
+
+    function saveSettings() {
+        const lat = parseFloat(document.getElementById('manualLat').value);
+        const lon = parseFloat(document.getElementById('manualLon').value);
+
+        if (!isNaN(lat) && !isNaN(lon)) {
+            currentLocation.lat = lat;
+            currentLocation.lon = lon;
+            currentLocation.name = `${lat.toFixed(3)}°, ${lon.toFixed(3)}°`;
+            updateDisplay();
+            closeSettings();
+        } else {
+            alert('Please enter valid coordinates');
+        }
+    }
+
+    // Initialize on load
+    window.onload = () => {
+        updateHistoryDisplay();
+    };
+</script>
+
+</body>
+</html>
